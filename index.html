@@ -55,12 +55,26 @@ yes.addEventListener('click',async()=>{
  document.querySelector('#message').style.display='block';
  hearts();
  document.querySelector('#small').textContent='Отправляем тебе маленький секрет…';
- try{
-  const r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer:'yes'})});
-  if(!r.ok) throw new Error('notify failed');
-  document.querySelector('#small').textContent='Ответ отправлен ❤️';
- }catch(e){
-  document.querySelector('#small').textContent='Твой ответ принят ❤️';
- }
-});
+try {
+  const r = await fetch('/api/answer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answer: 'yes' })
+  });
+
+  const data = await r.json();
+
+  if (!r.ok || !data.ok) {
+    throw new Error(data.error || `Ошибка HTTP ${r.status}`);
+  }
+
+  document.querySelector('#small').textContent =
+    'Уведомление успешно отправлено! ❤️';
+
+} catch (e) {
+  document.querySelector('#small').textContent =
+    'Ошибка отправки: ' + e.message;
+  console.error(e);
+}
+
 </script></body></html>

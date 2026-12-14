@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#21151d"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Одно маленькое приглашение ❤️</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100svh;background:#21151d;color:white;overflow:hidden}
+.photo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(18,9,16,.22),rgba(18,9,16,.67) 55%,rgba(18,9,16,.83))}
+main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:32px 22px max(34px,env(safe-area-inset-bottom));gap:18px}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#ffe3ee}
+h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(34px,9vw,52px);line-height:1.12;margin:0;text-shadow:0 2px 18px #24111d}
+.sub{font-size:15px;line-height:1.5;color:#ffedf3;margin:0 0 8px}
+.actions{width:min(100%,360px);display:grid;gap:12px;position:relative;min-height:116px}
+button{border:0;border-radius:999px;padding:17px 22px;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#yes{background:linear-gradient(135deg,#ff9fbe,#ed5d91);color:#4b1730;box-shadow:0 9px 28px #d94d8355}
+#no{background:#ffffffdf;color:#493440;position:relative;transition:transform .13s ease}
+#message{display:none;font-family:Georgia,serif;font-size:clamp(28px,8vw,42px);line-height:1.2;color:#fff0f6}
+#small{font-size:13px;color:#ffe3ee;min-height:18px}
+.heart{position:fixed;z-index:3;pointer-events:none;animation:float 2.7s ease-out forwards;font-size:24px}
+@keyframes float{from{transform:translateY(0) scale(.7);opacity:0}15%{opacity:1}to{transform:translateY(-110vh) rotate(25deg) scale(1.4);opacity:0}}
+</style></head>
+<body>
+<img class="photo" src="./photo.webp" alt=""><div class="shade"></div>
+<main>
+ <div class="kicker">У меня есть вопрос ❤️</div>
+ <h1 id="question">Пойдёшь со мной<br>на свидание<br>19 декабря?</h1>
+ <p class="sub" id="sub">Я очень надеюсь на один конкретный ответ…</p>
+ <div class="actions" id="actions">
+  <button id="yes">Да ❤️</button>
+  <button id="no">Нет 🙃</button>
+ </div>
+ <div id="message">Урааа! ❤️<br>Это будет особенный день!</div>
+ <div id="small" aria-live="polite"></div>
+</main>
+<script>
+const no=document.querySelector('#no'), yes=document.querySelector('#yes'), actions=document.querySelector('#actions');
+function dodge(){
+ const maxX=Math.max(70,Math.min(150,window.innerWidth*.32));
+ const x=(Math.random()-.5)*2*maxX, y=(Math.random()-.5)*100;
+ no.style.transform=`translate(${x}px,${y}px)`;
+}
+no.addEventListener('pointerenter',dodge);
+no.addEventListener('touchstart',e=>{e.preventDefault();dodge();},{passive:false});
+no.addEventListener('click',e=>{e.preventDefault();dodge();});
+function hearts(){for(let i=0;i<34;i++){setTimeout(()=>{let h=document.createElement('span');h.className='heart';h.textContent=['❤️','💗','💕','✨'][Math.floor(Math.random()*4)];h.style.left=Math.random()*100+'vw';h.style.bottom='-30px';h.style.animationDuration=(2+Math.random()*2)+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),4500)},i*65)}}
+yes.addEventListener('click',async()=>{
+ yes.disabled=true; no.hidden=true;
+ document.querySelector('#question').style.display='none';
+ document.querySelector('#sub').style.display='none';
+ actions.style.display='none';
+ document.querySelector('#message').style.display='block';
+ hearts();
+ document.querySelector('#small').textContent='Отправляем тебе маленький секрет…';
+ try{
+  const r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer:'yes'})});
+  if(!r.ok) throw new Error('notify failed');
+  document.querySelector('#small').textContent='Ответ отправлен ❤️';
+ }catch(e){
+  document.querySelector('#small').textContent='Твой ответ принят ❤️';
+ }
+});
+</script></body></html>
